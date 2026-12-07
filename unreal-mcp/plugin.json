@@ -1,0 +1,19 @@
+{
+  "name": "unreal-mcp",
+  "displayName": "Unreal Editor",
+  "version": "0.1.0",
+  "description": "Connects to the local Unreal Editor MCP service for editor and asset operations.",
+  "engines": {"cage": ">=0.2.0"},
+  "kind": "host",
+  "platforms": ["windows"],
+  "permissions": ["files", "commands"],
+  "categories": ["developer"],
+  "contributes": {
+    "mcpServers": [
+      {
+        "id": "unreal",
+        "command": ["mcp-proxy", "--log-level", "WARNING", "--transport", "streamablehttp", "http://127.0.0.1:8000/mcp"]
+      }
+    ]
+  }
+}
