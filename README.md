@@ -1,20 +1,25 @@
 # Unreal Editor MCP for Cage
 
-Windows 主机插件，通过 `computer` 接入 Unreal Editor 的 MCP 工具。需要 Cage 0.2.0 或更高版本。
+Windows 主机插件，通过 `computer` 接入 Unreal Editor 的 MCP 工具。需要 Cage 0.2.0 或更高版本、Unreal Engine 5.8 或更高版本，以及能在 PowerShell 中运行的 Python 3.10 或更高版本。
 
 ## 手动安装或更新
 
-1. 安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，确认 PowerShell 能运行 `uvx --version`。如果 Cage 已经开着，重启应用以刷新 `PATH`。
-2. 在 Unreal Editor 中启用 MCP 服务，确认它正在监听 `http://127.0.0.1:8000/mcp`。
-3. 从本仓库根目录运行以下 PowerShell 命令，把完整插件目录安装到 Cage 的默认插件路径。
+1. 确认 PowerShell 中 `python --version` 显示 3.10 或更高。需要安装 Python 时，可从官网安装并加入 `PATH`。 [Python 下载](https://www.python.org/downloads/windows/)
+2. 从仓库根目录运行下面的 PowerShell 命令。之前手动安装过时，清除旧版留下的上游元数据。
 
    ```powershell
    $dest = Join-Path $env:USERPROFILE '.claude-cage\plugins\unreal-mcp'
    New-Item -ItemType Directory -Path $dest -Force | Out-Null
-   Copy-Item -Path 'unreal-mcp/*' -Destination $dest
+   Copy-Item -Path 'unreal-mcp/*' -Destination $dest -Force
+   $legacySource = Join-Path $dest 'source.json'
+   if (Test-Path -LiteralPath $legacySource -PathType Leaf) {
+       Remove-Item -LiteralPath $legacySource
+   }
    ```
 
-4. 打开 Cage 的「插件」页，点击「重新加载插件」，确认 `Unreal Editor` 已加载。通过 `computer` 下的 `call_tool` 查询编辑器视口摄像机的位置和旋转。
+3. 在 Cage 的「插件」页重新加载，确认 Unreal Editor 0.1.2 正在运行。同时可以先保持 Unreal Editor 关闭，验证插件能列出工具。
+4. 按插件说明在 Unreal Editor 启用原生 MCP 服务。默认使用 `127.0.0.1:8000`，使用其他端口时在插件详情的设置中填写。 [引擎设置与权限](unreal-mcp/README.md)
+5. 在默认开启 Tool Search 的编辑器中，通过 `computer` 下的 `unreal_call_tool` 读取视口摄像机位置和旋转。
 
    ```json
    {
@@ -24,4 +29,6 @@ Windows 主机插件，通过 `computer` 接入 Unreal Editor 的 MCP 工具。�
    }
    ```
 
-依赖、权限、数据流向和常见启动问题见 [插件说明](unreal-mcp/README.md)。
+从 0.1.1 升级后，原来的 `call_tool`、`list_toolsets` 和 `describe_toolset` 分别改为 `unreal_call_tool`、`unreal_list_toolsets` 和 `unreal_describe_toolset`。
+
+运行本地协议和连接测试可执行 `python -B -m unittest discover -s tests -v`。
