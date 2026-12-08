@@ -3,7 +3,7 @@
   "displayName": "Unreal Editor",
   "version": "0.1.2",
   "description": "Connects to a running Unreal Editor to inspect and edit project assets. Requires the editor's MCP service.",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "engines": { "cage": ">=0.2.0" },
   "kind": "host",
   "platforms": ["windows"],
